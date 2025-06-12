@@ -13,6 +13,36 @@ canvas.width = canvasWidth * dpr
 canvas.height = canvasHeight * dpr
 ctx.scale(dpr, dpr)
 
+//dot-gui
+const feGaussianBlur = document.querySelector('feGaussianBlur')
+const feColorMatrix = document.querySelector('feColorMatrix')
+
+const controls = new function() {
+    this.blurValue = 40
+    this.alphaChannel = 100
+    this.alphaOffset = -23
+    this.acc = 1.03
+}
+
+let gui = new dat.GUI() // 상단에 패널 생김
+
+const f1 = gui.addFolder('Gooey Effect')
+f1.open()
+f1.add(controls, 'blurValue', 0, 100).onChange(value =>{
+    feGaussianBlur.setAttribute('stdDeviation', value)
+}) // 4가지 인자 1.함수 2.함수안변수이름스트링 3.테스트해볼 최소값 4.최대값
+f1.add(controls, 'alphaChannel', 1, 200).onChange(value =>{
+    feColorMatrix.setAttribute('values', `1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${value} ${controls.alphaOffset}`)
+})
+f1.add(controls, 'alphaOffset', -40, 40).onChange(value => {
+    feColorMatrix.setAttribute('values', `1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${controls.alphaChannel} ${value}`)
+})
+f1.add(controls, 'acc', 1, 1.5, 0.01).onChange(value =>{ // 1.함수 2.string 3.최소 4.최대 5.스텝(얼마만큼씩변화를줄지)
+    particles.forEach(particle => particle.acc = value)
+})
+
+const f2 = gui.addFolder('Particle Property')
+
 // 파티클 만들기 => class로 관리하기
 class Particle {
     constructor(x, y, radius, vy) {
