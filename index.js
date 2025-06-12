@@ -3,21 +3,15 @@ const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d')
 const dpr = window.devicePixelRatio;
 
-const canavsWidth = innerWidth;
+const canvasWidth = innerWidth;
 const canvasHeight = innerHeight;
 
-canvas.style.width = canavsWidth + 'px'
-canvas.style.height = canavsWidth + 'px'
+canvas.style.width = canvasWidth + 'px'
+canvas.style.height = canvasHeight + 'px'
 
-canvas.width = canavsWidth
-canvas.height = canavsWidth
-
-//ctx.scale(dpr, dpr)
-
-// 사각형 그리기
-// ctx.fillRect(10, 10, 50, 50)
-
-
+canvas.width = canvasWidth * dpr
+canvas.height = canvasHeight * dpr
+ctx.scale(dpr, dpr)
 
 // 파티클 만들기 => class로 관리하기
 class Particle {
@@ -26,9 +20,11 @@ class Particle {
         this.y = y;
         this.radius = radius;
         this.vy = vy
+        this.acc = 1.03
     }
     // 떨어지는 속도 랜덤하게 
     update() {
+        this.vy *= this.acc
         this.y += this.vy
     }
     draw() {
@@ -41,26 +37,21 @@ class Particle {
     }
 }
 
-
-// const x = 100;
-// const y = 100;
-// const radius = 50;
-// const particle = new Particle(x, y, radius);
 // 여러개 원 만들기
-const TOTAL = 10;
+const TOTAL = 5;
 const randomNumBetween = (min, max) => {
     return Math.random() * (max - min + 1) + min
 }
 let particles = []
 for (let i = 0; i < TOTAL; i++) {
-    const x = randomNumBetween(0, canavsWidth)
+    const x = randomNumBetween(0, canvasWidth)
     const y = randomNumBetween(0, canvasHeight)
     const radius = randomNumBetween(50, 100)
-    const vy= randomNumBetween(1,5)
+    const vy = randomNumBetween(1, 5)
     const particle = new Particle(x, y, radius, vy)
     particles.push(particle)
 }
-// particle.draw(); // 이동
+console.log(particles)
 
 let interval = 1000 / 60
 let now, delta
@@ -74,10 +65,8 @@ function animate() {
     
     if(delta < interval) return
 
-    ctx.clearRect(0, 0, canavsWidth, canvasHeight); // 지우고 다시 그리기
-    
-    // particle.y += 1
-    // particle.draw();
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight); // 지우고 다시 그리기
+
     particles.forEach(particle => {
         particle.update()
         particle.draw()
@@ -85,16 +74,13 @@ function animate() {
         // 하단에서 사라지면 다시 위에 생기도록
         if(particle.y - particle.radius > canvasHeight) {
             particle.y = -particle.radius
-            x = randomNumBetween(0, canavsWidth)
-            radius = randomNumBetween(50, 100)
-            vy = randomNumBetween(1,5)
+            particle.x = randomNumBetween(0, canvasWidth)
+            particle.radius = randomNumBetween(50, 100)
+            particle.vy = randomNumBetween(1, 5)
         }
     })
 
-
     then = now - (delta % interval)
-    
-    //console.log(1)
 }
 animate();
 
