@@ -1,0 +1,17 @@
+#### const로 선언된 변수 VS class로 선언된 변수
+
+const - 한번 선언한 객체
+class - 선언한 객체를 찍어내는 역할
+
+
+#### 이미지 로드 시
+const rtanAImage = new Image();
+rtanAImage.src = "./images/rtan_running_a.png";
+
+1. rtan.draw() // 이렇게만은 보여지지 않음
+2. rtanAImage.onload = () => rtan.draw(); // 이미지가 로드된 후 실행되는 코드로 변경 필요
+
+
+
+#### AI 이미지 생성 사이트
+https://labs.google/fx/ko/tools/image-fx
